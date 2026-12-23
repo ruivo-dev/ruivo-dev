@@ -43,3 +43,4 @@ Older experiments, still playable:
 ---
 
 <sub>Plain HTML, CSS and JS — no frameworks, no tracking. The hero runs on SMIL; the games run on your device.</sub>
+
