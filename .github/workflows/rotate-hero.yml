@@ -1,0 +1,42 @@
+name: Rotate hero
+
+# Rebuilds hero.svg with fresh random 2048 games and force-pushes it to the
+# single-commit `hero` branch. The profile README loads the image from there,
+# so main stays clean and the generated SVG never piles up in git history.
+
+on:
+  schedule:
+    - cron: '23 */6 * * *' # 00:23, 06:23, 12:23, 18:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rotate-hero
+  cancel-in-progress: false
+
+jobs:
+  rotate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Play fresh 2048 games
+        run: node scripts/build-2048.mjs --random --runs=2 --moves=64 --out=hero.svg
+
+      - name: Publish to the hero branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan hero-next
+          git rm -rf --cached . >/dev/null
+          git add -f hero.svg
+          git commit -q -m "hero: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push --force origin HEAD:refs/heads/hero
