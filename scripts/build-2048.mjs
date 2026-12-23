@@ -4,8 +4,8 @@
 // Usage:
 //   node scripts/build-2048.mjs                      # 2 seeded games (7, 777) -> hero-2048.svg
 //   node scripts/build-2048.mjs --out=hero.svg       # same, different file name (live repo)
-//   node scripts/build-2048.mjs --random             # fresh random games (retries for a 128 tile)
-//   options: --seeds=7,777  --runs=2  --moves=64  --depth=3  --min-max=128  --out=file.svg
+//   node scripts/build-2048.mjs --random             # fresh random games (retries until a game reaches 128)
+//   options: --seeds=7,777  --runs=2  --moves=72  --depth=3  --min-max=128  --out=file.svg
 //
 // No dependencies. Each run is simulated here (depth-3 expectimax with a real
 // spawn RNG) and every slide, merge, spawn and score step becomes a keyframe.
@@ -28,7 +28,7 @@ const opt = (name, def) => {
   if (!hit) return def;
   return hit.includes('=') ? hit.slice(hit.indexOf('=') + 1) : true;
 };
-const MOVES = +opt('moves', 64);
+const MOVES = +opt('moves', 72);
 const DEPTH = +opt('depth', 3);
 const RUNS = +opt('runs', 2);
 const STEP = +opt('step', 0.18);
@@ -283,6 +283,7 @@ if (SEEDS_ARG) {
     let best = null;
     for (let attempt = 0; attempt < 12; attempt++) {
       const run = runOf(randomInt(1, 2_000_000_000));
+      if (argv.includes('--verbose')) console.log(`  try ${attempt + 1}: seed ${run.seed} -> score ${run.score}, best tile ${run.max}`);
       if (!best || run.max > best.max || (run.max === best.max && run.score > best.score)) best = run;
       if (run.max >= MIN_MAX) { best = run; break; }
     }
